@@ -69,9 +69,7 @@ export function createHLC(options: HLCInstanceOptions = {}): HLCInstance {
   } = options;
   // Internal state for the HLC instance, captured by closure.
   // Initialize with current physical time. This ensures state is set to a valid current HLC time.
-  const initialTimestampObj = initialTimestamp
-    ? toHLCTimestamp(initialTimestamp)
-    : null;
+  const initialTimestampObj = initialTimestamp ? toHLCTimestamp(initialTimestamp) : null;
   let state: HLCTimestamp = createHLCTimestamp(
     initialTimestampObj?.ts ?? getWallClockTime(),
     initialTimestampObj?.cl ?? 0,
@@ -105,11 +103,7 @@ export function createHLC(options: HLCInstanceOptions = {}): HLCInstance {
     const newPt = Math.max(tsNow, ptLocalLast, ptRemote);
 
     if (newPt === ptLocalLast && newPt === ptRemote) {
-      return (state = createSafeHLCTimestamp(
-        tsNow,
-        newPt,
-        Math.max(lLocalLast, lRemote) + 1,
-      ));
+      return (state = createSafeHLCTimestamp(tsNow, newPt, Math.max(lLocalLast, lRemote) + 1));
     }
     if (newPt === ptLocalLast) {
       return (state = createSafeHLCTimestamp(tsNow, newPt, lLocalLast + 1));
@@ -123,11 +117,7 @@ export function createHLC(options: HLCInstanceOptions = {}): HLCInstance {
   /**
    * Create a new HLCTimestamp and check for drift and counter overflow.
    */
-  function createSafeHLCTimestamp(
-    tsNow: number,
-    ts: number,
-    cl: number,
-  ): HLCTimestamp {
+  function createSafeHLCTimestamp(tsNow: number, ts: number, cl: number): HLCTimestamp {
     // Check for drift
     const drift = Math.abs(tsNow - ts);
     if (drift > maxDrift) {
@@ -149,10 +139,7 @@ export function createHLC(options: HLCInstanceOptions = {}): HLCInstance {
  * @param t2 - The second HLCTimestamp to compare.
  * @returns -1 if t1 < t2, 0 if t1 === t2, 1 if t1 > t2.
  */
-export function compareHLCTimestamps(
-  t1: HLCTimestamp,
-  t2: HLCTimestamp,
-): number {
+export function compareHLCTimestamps(t1: HLCTimestamp, t2: HLCTimestamp): number {
   if (t1.ts < t2.ts) return -1;
   if (t1.ts > t2.ts) return 1;
   if (t1.cl < t2.cl) return -1;
@@ -239,9 +226,7 @@ export function serializeHLC(hlc: HLCTimestamp): string {
  * @param hlc - The value to convert, either an `HLCTimestamp` object or a string representation.
  * @returns The corresponding `HLCTimestamp` object.
  */
-export function toHLCTimestamp(
-  hlc: HLCTimestamp | string,
-): HLCTimestamp {
+export function toHLCTimestamp(hlc: HLCTimestamp | string): HLCTimestamp {
   if (typeof hlc === "string") {
     return parseHLCTimestampStrict(hlc);
   }

@@ -1,11 +1,7 @@
 import { LOGICAL_CLOCK_LENGTH } from "./defaults.ts";
 import type { HLCTimestamp } from "./types.ts";
 
-export function createHLCTimestamp(
-  ts: number,
-  cl: number,
-  id: string,
-): HLCTimestamp {
+export function createHLCTimestamp(ts: number, cl: number, id: string): HLCTimestamp {
   let strCache: string | null = null;
 
   return {

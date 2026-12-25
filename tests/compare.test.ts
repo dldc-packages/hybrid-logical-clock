@@ -1,8 +1,8 @@
-import { expect } from "@std/expect";
+import { expect, test } from "vite-plus/test";
 import { compareHLCTimestamps } from "../src/hlc.ts";
 import { createHLCTimestamp } from "../src/internal.ts";
 
-Deno.test("HLC: compareHLCTimestamps works", () => {
+test("HLC: compareHLCTimestamps works", () => {
   const t1 = createHLCTimestamp(1000, 1, "a");
   const t2 = createHLCTimestamp(1000, 2, "a");
   const t3 = createHLCTimestamp(2000, 0, "a");
@@ -13,12 +13,12 @@ Deno.test("HLC: compareHLCTimestamps works", () => {
   expect(compareHLCTimestamps(t3, t2)).toBe(1);
 });
 
-Deno.test("compareHLCTimestamps returns 0 for equal", () => {
+test("compareHLCTimestamps returns 0 for equal", () => {
   const t = createHLCTimestamp(1, 2, "a");
   expect(compareHLCTimestamps(t, t)).toBe(0);
 });
 
-Deno.test("compareHLCTimestamps returns -1/1 for ts and cl", () => {
+test("compareHLCTimestamps returns -1/1 for ts and cl", () => {
   const t1 = createHLCTimestamp(1, 2, "a");
   const t2 = createHLCTimestamp(2, 2, "a");
   const t3 = createHLCTimestamp(1, 3, "a");

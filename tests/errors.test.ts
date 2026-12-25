@@ -1,7 +1,7 @@
-import { expect } from "@std/expect";
+import { expect, test } from "vite-plus/test";
 import { HLCErreur, parseHLCTimestampStrict } from "../mod.ts";
 
-Deno.test("Expose error metadata", () => {
+test("Expose error metadata", () => {
   try {
     parseHLCTimestampStrict("invalid-timestamp");
   } catch (error) {
@@ -20,7 +20,7 @@ Deno.test("Expose error metadata", () => {
   }
 });
 
-Deno.test("Expose error metadata for logical counter error", () => {
+test("Expose error metadata for logical counter error", () => {
   try {
     parseHLCTimestampStrict("2023-05-24T12:00:00Z|not-a-number|node1");
   } catch (error) {
@@ -35,7 +35,7 @@ Deno.test("Expose error metadata for logical counter error", () => {
   }
 });
 
-Deno.test("Expose error metadata for missing node ID", () => {
+test("Expose error metadata for missing node ID", () => {
   try {
     parseHLCTimestampStrict("2023-05-24T12:00:00Z|1|");
   } catch (error) {
@@ -50,7 +50,7 @@ Deno.test("Expose error metadata for missing node ID", () => {
   }
 });
 
-Deno.test("Expose error metadata for invalid timestamp (date)", () => {
+test("Expose error metadata for invalid timestamp (date)", () => {
   try {
     parseHLCTimestampStrict("not-a-date|1|node1");
   } catch (error) {
@@ -65,7 +65,7 @@ Deno.test("Expose error metadata for invalid timestamp (date)", () => {
   }
 });
 
-Deno.test("Expose error metadata for logical counter overflow", () => {
+test("Expose error metadata for logical counter overflow", () => {
   try {
     // 99999999 is MAX_LOGICAL_CLOCK, so 100000000 should overflow
     parseHLCTimestampStrict("2023-05-24T12:00:00Z|100000000|node1");
@@ -81,7 +81,7 @@ Deno.test("Expose error metadata for logical counter overflow", () => {
   }
 });
 
-Deno.test("Expose error metadata for negative logical counter", () => {
+test("Expose error metadata for negative logical counter", () => {
   try {
     parseHLCTimestampStrict("2023-05-24T12:00:00Z|-1|node1");
   } catch (error) {
@@ -96,16 +96,14 @@ Deno.test("Expose error metadata for negative logical counter", () => {
   }
 });
 
-Deno.test("Expose error metadata for too few parts", () => {
+test("Expose error metadata for too few parts", () => {
   try {
     parseHLCTimestampStrict("2023-05-24T12:00:00Z|1");
   } catch (error) {
     const hlcError = HLCErreur.get(error);
     if (hlcError && hlcError.kind === "TimestampParsingError") {
       expect(hlcError.input).toBe("2023-05-24T12:00:00Z|1");
-      expect(hlcError.message).toBe(
-        "Invalid format, expected ISO8601|logicalCounter|nodeId",
-      );
+      expect(hlcError.message).toBe("Invalid format, expected ISO8601|logicalCounter|nodeId");
       expect((error as Error).message).toBe(
         'Cannot parse timestamp "2023-05-24T12:00:00Z|1": Invalid format, expected ISO8601|logicalCounter|nodeId',
       );
@@ -113,16 +111,14 @@ Deno.test("Expose error metadata for too few parts", () => {
   }
 });
 
-Deno.test("Expose error metadata for empty string", () => {
+test("Expose error metadata for empty string", () => {
   try {
     parseHLCTimestampStrict("");
   } catch (error) {
     const hlcError = HLCErreur.get(error);
     if (hlcError && hlcError.kind === "TimestampParsingError") {
       expect(hlcError.input).toBe("");
-      expect(hlcError.message).toBe(
-        "Invalid format, expected ISO8601|logicalCounter|nodeId",
-      );
+      expect(hlcError.message).toBe("Invalid format, expected ISO8601|logicalCounter|nodeId");
       expect((error as Error).message).toBe(
         'Cannot parse timestamp "": Invalid format, expected ISO8601|logicalCounter|nodeId',
       );
@@ -130,7 +126,7 @@ Deno.test("Expose error metadata for empty string", () => {
   }
 });
 
-Deno.test("Expose error metadata for whitespace nodeId", () => {
+test("Expose error metadata for whitespace nodeId", () => {
   try {
     parseHLCTimestampStrict("2023-05-24T12:00:00Z|1| ");
   } catch (error) {

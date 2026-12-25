@@ -1,7 +1,7 @@
-import { expect } from "@std/expect";
+import { expect, test } from "vite-plus/test";
 import { createHLC, parseHLCTimestamp, serializeHLC } from "../src/hlc.ts";
 
-Deno.test("HLC: serialization and parsing roundtrip", () => {
+test("HLC: serialization and parsing roundtrip", () => {
   const hlc = createHLC({
     nodeId: "node-1",
     getWallClockTime: () => 1234567890000,
@@ -17,18 +17,16 @@ Deno.test("HLC: serialization and parsing roundtrip", () => {
   expect(parsed!.id).toBe(t.id);
 });
 
-Deno.test("HLC: parseHLCTimestamp returns null for invalid input", () => {
+test("HLC: parseHLCTimestamp returns null for invalid input", () => {
   // Too few parts
   expect(parseHLCTimestamp("2025-05-22T12:34:56.789Z|00000001")).toBeNull();
   // Non-numeric counter
-  expect(
-    parseHLCTimestamp("2025-05-22T12:34:56.789Z|notanumber|node-1"),
-  ).toBeNull();
+  expect(parseHLCTimestamp("2025-05-22T12:34:56.789Z|notanumber|node-1")).toBeNull();
   // Invalid date
   expect(parseHLCTimestamp("notadate|00000001|node-1")).toBeNull();
 });
 
-Deno.test("HLC: serializeHLC uses correct format", () => {
+test("HLC: serializeHLC uses correct format", () => {
   // Use a real HLCTimestamp object
   const ts = Date.UTC(2025, 4, 22, 12, 34, 56, 789);
   const hlc = createHLC({ nodeId: "node-xyz", getWallClockTime: () => ts });
@@ -37,14 +35,12 @@ Deno.test("HLC: serializeHLC uses correct format", () => {
   expect(str).toBe("2025-05-22T12:34:56.789Z|00000001|node-xyz");
 });
 
-Deno.test("parseHLCTimestamp returns null for NaN ts or cl", () => {
+test("parseHLCTimestamp returns null for NaN ts or cl", () => {
   expect(parseHLCTimestamp("notadate|00000001|node")).toBeNull();
-  expect(
-    parseHLCTimestamp("2025-05-22T12:34:56.789Z|notanumber|node"),
-  ).toBeNull();
+  expect(parseHLCTimestamp("2025-05-22T12:34:56.789Z|notanumber|node")).toBeNull();
 });
 
-Deno.test("serializeHLC uses HLCTimestamp.toString cache", () => {
+test("serializeHLC uses HLCTimestamp.toString cache", () => {
   const ts = Date.UTC(2025, 4, 22, 12, 34, 56, 789);
   const hlc = createHLC({ nodeId: "node-xyz", getWallClockTime: () => ts });
   const t = hlc.send();

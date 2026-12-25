@@ -1,14 +1,14 @@
 # Hybrid Logical Clock
 
 A robust, minimal, and standards-compliant Hybrid Logical Clock (HLC)
-implementation for Deno and JavaScript/TypeScript. HLCs are used in distributed
+implementation for JavaScript/TypeScript. HLCs are used in distributed
 systems to generate timestamps that combine physical and logical time, enabling
 causality tracking and event ordering even in the presence of clock skew.
 
 ## Installation
 
 ```sh
-deno add jsr:@dldc/hybrid-logical-clock
+npm install @dldc/hybrid-logical-clock
 ```
 
 ## Overview
@@ -221,7 +221,7 @@ const t2 = restoredHLC.send();
 - Use `parseHLCTimestamp` to safely check if a string is valid (returns `null`
   if not).
 
-Errors metadata are exposed using [@dldc/erreur](https://jsr.io/@dldc/erreur),
+Errors metadata are exposed using [@dldc/erreur](https://www.npmjs.com/package/@dldc/erreur),
 you can extract them like this:
 
 ```ts
@@ -231,7 +231,7 @@ try {
   // your code that may throw an HLC error
 } catch (error) {
   const hlcError = HLCErreur.get(error);
-  //    ^^^^^^^^ null | THLCErreurData
+  //    ^^^^^^^^ undefined | THLCErreurData
   if (hlcError && hlcError.kind === "TimestampParsingError") {
     // Handle timestamp parsing error
   }
